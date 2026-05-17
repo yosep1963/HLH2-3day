@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HLH Day 3 Dexamethasone 효과판정</title>
+<meta name="description" content="HLH 환자 dexamethasone 3일째 효과판정 — Lab 8 + Clinical 5 score">
+<meta name="theme-color" content="#0d9488">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HLH D3">
+<style>
+  :root {
+    --green: #16a34a;
+    --yellow: #ca8a04;
+    --orange: #ea580c;
+    --red: #dc2626;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-500: #6b7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --blue: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
+    margin: 0;
+    padding: 16px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    background: var(--gray-50);
+    color: var(--gray-900);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .subtitle {
+    color: var(--gray-500);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 16px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .subscore {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blue);
+    background: #eff6ff;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .field { display: flex; flex-direction: column; }
+  label {
+    font-size: 12px;
+    color: var(--gray-700);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  input[type="datetime-local"], input[type="number"], input[type="text"], textarea, select {
+    padding: 7px 9px;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: white;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px #dbeafe;
+  }
+  .hours-info {
+    margin-top: 8px;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--gray-100);
+    color: var(--gray-700);
+  }
+  .hours-info.ok { background: #f0fdf4; color: #166534; }
+  .hours-info.warn { background: #fef3c7; color: #854d0e; }
+
+  table.labs {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.labs th {
+    text-align: left;
+    padding: 6px 8px;
+    background: var(--gray-100);
+    border-bottom: 1px solid var(--gray-200);
+    font-weight: 600;
+    color: var(--gray-700);
+  }
+  table.labs td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--gray-100);
+    vertical-align: middle;
+  }
+  table.labs td input[type="number"] {
+    width: 100%;
+    padding: 5px 7px;
+  }
+  .lab-name { font-weight: 500; }
+  .lab-name small { color: var(--gray-500); font-weight: 400; display: block; font-size: 11px; }
+  .pct, .score-cell {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-weight: 600;
+  }
+  .score-cell .badge {
+    display: inline-block;
+    min-width: 30px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .badge.plus { background: #dcfce7; color: #166534; }
+  .badge.zero { background: var(--gray-100); color: var(--gray-700); }
+  .badge.minus { background: #fee2e2; color: #991b1b; }
+  .badge.na { background: var(--gray-100); color: var(--gray-500); font-style: italic; }
+  .badge.gated { background: #ffedd5; color: #9a3412; }
+
+  .transfusion-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--gray-500);
+    margin-top: 2px;
+  }
+  .transfusion-row input[type="checkbox"] { margin: 0; }
+
+  .clinical-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .clinical-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    background: var(--gray-50);
+    border-radius: 6px;
+  }
+  .clinical-item .name { font-size: 13px; }
+  .clinical-item .name small { display: block; color: var(--gray-500); font-size: 11px; margin-top: 2px; }
+  .radio-group { display: flex; gap: 4px; }
+  .radio-group label {
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid var(--gray-300);
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 12px;
+    background: white;
+    user-select: none;
+  }
+  .radio-group input { display: none; }
+  .radio-group input:checked + span { font-weight: 700; }
+  .radio-group label:has(input[value="1"]:checked) { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .radio-group label:has(input[value="0"]:checked) { background: var(--gray-200); color: var(--gray-700); }
+  .radio-group label:has(input[value="-1"]:checked) { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+  .total-card {
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .total-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .total-line.grand {
+    font-size: 20px;
+    font-weight: 700;
+    border-top: 1px solid var(--gray-200);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .total-line .num { font-variant-numeric: tabular-nums; }
+  .completeness { color: var(--gray-500); font-size: 12px; }
+
+  .decision {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 5px solid;
+  }
+  .decision h3 { margin: 0 0 6px; font-size: 17px; }
+  .decision p { margin: 4px 0; font-size: 13px; }
+  .decision ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  .decision.strong { background: #f0fdf4; border-color: var(--green); }
+  .decision.partial { background: #fefce8; border-color: var(--yellow); }
+  .decision.minimal { background: #fff7ed; border-color: var(--orange); }
+  .decision.none { background: #fef2f2; border-color: var(--red); }
+
+  .override textarea {
+    width: 100%;
+    min-height: 56px;
+    resize: vertical;
+  }
+  .override-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .caveat {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #78350f;
+  }
+  .caveat h3 { margin: 0 0 6px; font-size: 13px; color: #78350f; }
+  .caveat ul { margin: 4px 0; padding-left: 18px; }
+  .caveat li { margin-bottom: 3px; }
+  .disclaimer { margin-top: 8px; font-weight: 600; }
+
+  .actions { text-align: right; margin: 12px 0; }
+  button {
+    padding: 8px 14px;
+    border: 1px solid var(--gray-300);
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  button:hover { background: var(--gray-100); }
+  button.primary { background: var(--blue); color: white; border-color: var(--blue); }
+  button.primary:hover { background: #1d4ed8; }
+
+  .patient-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 720px) {
+    .row, .patient-row { grid-template-columns: 1fr; }
+    .clinical-item { grid-template-columns: 1fr; }
+    table.labs { font-size: 12px; }
+  }
+
+  @media print {
+    body { background: white; padding: 0; font-size: 11px; }
+    .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; margin-bottom: 8px; padding: 10px; }
+    .actions, .no-print { display: none !important; }
+    h1 { font-size: 16px; }
+    table.labs td input { border: none; background: transparent; padding: 2px; }
+    .decision { border: 1px solid #555; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>HLH Day 3 Dexamethasone 효과판정 계산기</h1>
+  <div class="subtitle">Lab marker 8 + Clinical marker 5 (총 13점) · Baseline = dexa 첫 dose 직전 가장 가까운 결과</div>
+
+  <!-- 환자 / 시점 -->
+  <div class="card">
+    <h2>1. 환자 · 평가 시점</h2>
+    <div class="patient-row">
+      <div class="field">
+        <label>환자 ID (선택)</label>
+        <input type="text" id="patientId" placeholder="ex) 12345678">
+      </div>
+      <div class="field">
+        <label>Dexamethasone 첫 dose 일시</label>
+        <input type="datetime-local" id="dexaStart">
+      </div>
+      <div class="field">
+        <label>Day 3 평가 일시</label>
+        <input type="datetime-local" id="evalTime">
+      </div>
+    </div>
+    <div class="hours-info" id="hoursInfo">Dexa 시작 / 평가 시각을 입력하면 경과 시간이 자동 계산됩니다.</div>
+  </div>
+
+  <!-- Lab markers -->
+  <div class="card">
+    <h2>2. Lab Markers (8개)<span class="subscore" id="labScoreBadge">Lab: 0 / 8</span></h2>
+    <table class="labs">
+      <thead>
+        <tr>
+          <th style="width: 26%">항목</th>
+          <th style="width: 18%">Baseline</th>
+          <th style="width: 18%">Day 3</th>
+          <th style="width: 13%">% 변화</th>
+          <th style="width: 25%">점수</th>
+        </tr>
+      </thead>
+      <tbody id="labBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Clinical markers -->
+  <div class="card">
+    <h2>3. Clinical Markers (5개)<span class="subscore" id="clinScoreBadge">Clinical: 0 / 5</span></h2>
+    <div class="clinical-grid" id="clinBody"></div>
+  </div>
+
+  <!-- 총점 / 결정 -->
+  <div class="total-card">
+    <div class="total-line"><span>Lab Score</span><span class="num" id="totLab">0 / 8</span></div>
+    <div class="total-line"><span>Clinical Score</span><span class="num" id="totClin">0 / 5</span></div>
+    <div class="total-line grand"><span>Total Score</span><span class="num" id="totGrand">0 / 13</span></div>
+    <div class="completeness" id="completeness">입력 항목: 0 / 13</div>
+    <div id="decision"></div>
+  </div>
+
+  <!-- Manual override -->
+  <div class="card override">
+    <h2>4. 임상 판단 Override (선택)</h2>
+    <div class="override-row">
+      <div class="field">
+        <label>최종 결정</label>
+        <select id="overrideDecision">
+          <option value="">-- 점수 기반 결정 사용 --</option>
+          <option value="continue">Continue (HLH 치료 지속)</option>
+          <option value="escalate">Escalate (Anakinra 등 추가)</option>
+          <option value="taper">Taper (Steroid 감량 / 다른 진단 강구)</option>
+          <option value="urgent">Urgent re-evaluation</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Rationale (audit trail)</label>
+        <textarea id="overrideRationale" placeholder="점수와 다른 결정을 내린 임상적 근거를 기록"></textarea>
+      </div>
+    </div>
+    <div id="overrideDisplay"></div>
+  </div>
+
+  <!-- Caveats -->
+  <div class="caveat">
+    <h3>⚠️ 해석 시 주의사항</h3>
+    <ul>
+      <li><b>수혈 영향</b>: FFP → INR ↓, Platelet/Cryo 수혈 → 위양성 호전. 해당 항목은 수혈 체크 시 자동 0점.</li>
+      <li><b>Steroid 자체 효과</b>: Fever ↓ (antipyretic), WBC ↑ (demargination), Glucose ↑ — 단일 marker 의존 금지.</li>
+      <li><b>Bilirubin late marker</b>: AST/ALT 회복 후 며칠 더 ↑ 가능. 약간 상승은 0점으로 해석.</li>
+      <li><b>Single value vs Trend</b>: ±10-20% 변동 가능. Day 0~3 trend가 명확할수록 신뢰도 ↑.</li>
+      <li><b>감염 합병증 vs HLH 진행</b>: Day 3 악화 시 blood culture, PCT, imaging 적극 — 감별 어렵다면 둘 다 치료.</li>
+    </ul>
+    <div class="disclaimer">※ 이 도구는 의사결정 보조용이며, 최종 판단은 환자 상황을 종합한 임상의의 책임입니다. Multidisciplinary team (혈종 · 간내과 · 감염내과 · 중환자의학과) 협의를 권고합니다.</div>
+  </div>
+
+  <div class="actions no-print">
+    <button onclick="window.print()">🖨 인쇄 / PDF 저장</button>
+    <button onclick="resetAll()">초기화</button>
+  </div>
+</div>
+
+<script>
+const LABS = [
+  { id: 'ferritin', name: 'Ferritin', unit: 'ng/mL', score: (b, d) => {
+      const pct = (d - b) / b * 100;
+      if (pct <= -25) return 1;
+      if (pct >= 10) return -1;
+      return 0;
+    }, rule: '≥25% ↓ = +1 / ±10% = 0 / ↑ = -1' },
+  { id: 'ldh', name: 'LDH', unit: 'U/L', score: (b, d) => {
+      const pct = (d - b) / b * 100;
+      if (pct <= -20) return 1;
+      if (pct > 0) return -1;
+      return 0;
+    }, rule: '≥20% ↓ = +1 / 변화없음 = 0 / ↑ = -1' },
+  { id: 'ast', name: 'AST', unit: 'U/L', score: (b, d) => {
+      const pct = (d - b) / b * 100;
+      if (pct <= -30) return 1;
+      if (pct > 0) return -1;
+      return 0;
+    }, rule: '≥30% ↓ = +1 / 변화없음 = 0 / ↑ = -1' },
+  { id: 'alt', name: 'ALT', unit: 'U/L', score: (b, d) => {
+      const pct = (d - b) / b * 100;
+      if (pct <= -30) return 1;
+      if (pct > 0) return -1;
+      return 0;
+    }, rule: '≥30% ↓ = +1 / 변화없음 = 0 / ↑ = -1' },
+  { id: 'bili', name: 'Total Bilirubin', unit: 'mg/dL', score: (b, d) => {
+      const pct = (d - b) / b * 100;
+      if (pct <= 0) return 1;
+      if (pct < 20) return 0;
+      return -1;
+    }, rule: '안정/↓ = +1 / <20% ↑ = 0 / ≥20% ↑ = -1', note: 'late marker — 약간 상승은 0점' },
+  { id: 'plt', name: 'Platelet', unit: '×10³/μL', score: (b, d) => {
+      const pct = (d - b) / b * 100;
+      const abs = d - b;
+      if (abs >= 30 || pct >= 30) return 1;
+      if (pct <= -5) return -1;
+      return 0;
+    }, rule: '+30k OR ≥30% ↑ = +1 / 변화없음 = 0 / ↓ = -1', transfusion: '수혈 (Platelet)' },
+  { id: 'fib', name: 'Fibrinogen', unit: 'mg/dL', score: (b, d) => {
+      const pct = (d - b) / b * 100;
+      if (d >= 150 || pct >= 30) return 1;
+      if (pct <= -5) return -1;
+      return 0;
+    }, rule: '≥150 OR ≥30% ↑ = +1 / 변화없음 = 0 / ↓ = -1', transfusion: '수혈 (Cryo/FFP)' },
+  { id: 'inr', name: 'INR', unit: '', score: (b, d) => {
+      const diff = d - b;
+      if (diff <= -0.5) return 1;
+      if (diff > 0) return -1;
+      return 0;
+    }, rule: '≥0.5 ↓ = +1 / 변화없음 = 0 / ↑ = -1', transfusion: '수혈 (FFP)' },
+];
+
+const CLINICALS = [
+  { id: 'fever', name: 'Fever 호전', note: '체온 정상화 (steroid antipyretic 효과 고려)' },
+  { id: 'vasop', name: 'Vasopressor 감량', note: 'Norepinephrine 등 감량 가능' },
+  { id: 'support', name: 'CRRT / Ventilator 의존도 감소', note: 'Settings 감량 가능' },
+  { id: 'neuro', name: '신경학적 상태 호전', note: 'Sedation hold 시 평가' },
+  { id: 'lactate', name: 'Lactate <2 또는 ≥30% 감소', note: 'mmol/L' },
+];
+
+function buildLabRow(lab) {
+  const transfusionRow = lab.transfusion
+    ? `<div class="transfusion-row"><input type="checkbox" id="${lab.id}_tx"><label for="${lab.id}_tx">${lab.transfusion} 후 측정 → 0점 처리</label></div>`
+    : '';
+  return `
+    <tr>
+      <td class="lab-name">${lab.name}${lab.unit ? ` <small>(${lab.unit})</small>` : ''}<small>${lab.rule}</small>${lab.note ? `<small style="color:#9a3412">${lab.note}</small>` : ''}</td>
+      <td><input type="number" step="any" id="${lab.id}_base" placeholder="baseline"></td>
+      <td><input type="number" step="any" id="${lab.id}_d3" placeholder="day 3">${transfusionRow}</td>
+      <td class="pct" id="${lab.id}_pct">—</td>
+      <td class="score-cell"><span class="badge na" id="${lab.id}_score">N/A</span></td>
+    </tr>
+  `;
+}
+
+function buildClinRow(c) {
+  return `
+    <div class="clinical-item" data-id="${c.id}">
+      <div class="name">${c.name}<small>${c.note}</small></div>
+      <div class="radio-group">
+        <label><input type="radio" name="${c.id}" value="1"><span>호전</span></label>
+        <label><input type="radio" name="${c.id}" value="0"><span>변화없음</span></label>
+        <label><input type="radio" name="${c.id}" value="-1"><span>악화</span></label>
+      </div>
+      <span class="badge na" id="${c.id}_score">N/A</span>
+    </div>
+  `;
+}
+
+document.getElementById('labBody').innerHTML = LABS.map(buildLabRow).join('');
+document.getElementById('clinBody').innerHTML = CLINICALS.map(buildClinRow).join('');
+
+function fmtBadge(score, gated) {
+  if (gated) return { cls: 'gated', text: '수혈 → 0' };
+  if (score === null) return { cls: 'na', text: 'N/A' };
+  if (score > 0) return { cls: 'plus', text: '+' + score };
+  if (score < 0) return { cls: 'minus', text: String(score) };
+  return { cls: 'zero', text: '0' };
+}
+
+function calc() {
+  let labSum = 0, clinSum = 0, labFilled = 0, clinFilled = 0;
+
+  LABS.forEach(lab => {
+    const baseEl = document.getElementById(lab.id + '_base');
+    const d3El = document.getElementById(lab.id + '_d3');
+    const pctEl = document.getElementById(lab.id + '_pct');
+    const scoreEl = document.getElementById(lab.id + '_score');
+    const txEl = document.getElementById(lab.id + '_tx');
+    const txChecked = txEl && txEl.checked;
+
+    const b = parseFloat(baseEl.value);
+    const d = parseFloat(d3El.value);
+
+    if (!isFinite(b) || !isFinite(d) || b === 0) {
+      pctEl.textContent = '—';
+      const badge = fmtBadge(null, false);
+      scoreEl.className = 'badge ' + badge.cls;
+      scoreEl.textContent = badge.text;
+      return;
+    }
+
+    const pct = (d - b) / b * 100;
+    pctEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+
+    let score;
+    if (txChecked) {
+      score = 0;
+      const badge = fmtBadge(0, true);
+      scoreEl.className = 'badge ' + badge.cls;
+      scoreEl.textContent = badge.text;
+    } else {
+      score = lab.score(b, d);
+      const badge = fmtBadge(score, false);
+      scoreEl.className = 'badge ' + badge.cls;
+      scoreEl.textContent = badge.text;
+    }
+    labSum += score;
+    labFilled++;
+  });
+
+  CLINICALS.forEach(c => {
+    const selected = document.querySelector(`input[name="${c.id}"]:checked`);
+    const scoreEl = document.getElementById(c.id + '_score');
+    if (!selected) {
+      const badge = fmtBadge(null, false);
+      scoreEl.className = 'badge ' + badge.cls;
+      scoreEl.textContent = badge.text;
+      return;
+    }
+    const s = parseInt(selected.value, 10);
+    const badge = fmtBadge(s, false);
+    scoreEl.className = 'badge ' + badge.cls;
+    scoreEl.textContent = badge.text;
+    clinSum += s;
+    clinFilled++;
+  });
+
+  document.getElementById('labScoreBadge').textContent = `Lab: ${labSum} / 8`;
+  document.getElementById('clinScoreBadge').textContent = `Clinical: ${clinSum} / 5`;
+  document.getElementById('totLab').textContent = `${labSum} / 8`;
+  document.getElementById('totClin').textContent = `${clinSum} / 5`;
+  const total = labSum + clinSum;
+  document.getElementById('totGrand').textContent = `${total} / 13`;
+  document.getElementById('completeness').textContent =
+    `입력 항목: ${labFilled + clinFilled} / 13` +
+    (labFilled + clinFilled < 13 ? ' (미완성 — 더 입력하면 신뢰도 ↑)' : '');
+
+  renderDecision(total);
+  renderOverride();
+  updateHoursInfo();
+}
+
+function renderDecision(total) {
+  const el = document.getElementById('decision');
+  let cls, title, summary, actions;
+
+  if (total >= 7) {
+    cls = 'strong';
+    title = '🟢 Strong Response (≥7점) — Continue HLH treatment';
+    summary = 'HLH 치료 효과 명확. Full 2주 induction 진행 권고.';
+    actions = [
+      'Dexamethasone 10 mg BID × 11 more days (총 2주 full induction)',
+      'Trigger-specific therapy 추가 (EBV+ → Rituximab 등)',
+      'Day 7 재평가 — continued response 및 cytopenia recovery 확인',
+      'Daily ferritin · markers monitoring',
+      'PPI · HBV · antifungal · PCP prophylaxis 유지',
+    ];
+  } else if (total >= 4) {
+    cls = 'partial';
+    title = '🟡 Partial Response (4-6점) — Continue + Escalation 검토';
+    summary = '부분 반응. 치료 지속하되 escalation 강력 고려.';
+    actions = [
+      'Continue Dexamethasone × 4 more days (Day 7 재평가)',
+      '★ Anakinra 추가 강력 고려 (100-200 mg SC q12h, 24-48h 내 효과, 간독성 없음)',
+      '추가 trigger workup (BM biopsy 응고 안정 시, sIL-2R, EBV 등)',
+      'IVIG 0.4 g/kg/day × 5d 보조 검토',
+      'Day 7: 호전 → Strong response 전환 / 정체 → Salvage / 악화 → Urgent escalate',
+    ];
+  } else if (total >= 1) {
+    cls = 'minimal';
+    title = '🟠 Minimal / Mixed Response (1-3점) — 모호 구간';
+    summary = '결정이 가장 어려운 구간. Workup 결과·추가 trend가 결정적.';
+    actions = [
+      '옵션 A: Continue 2-4 more days (Day 5-7 재평가) + workup 대기',
+      '옵션 B: 다른 진단 강구하면서 steroid 유지, Anakinra 추가 검토',
+      '옵션 C: HLH 가능성 낮다면 점진적 taper (4-5일)',
+      'Multidisciplinary daily MDT 강력 권고 (혈종 · 간내과 · 감염내과)',
+      'Ferritin trend 핵심: 약간이라도 ↓ → continue 검토 / plateau → taper / ↑ → escalate or 재진단',
+    ];
+  } else {
+    cls = 'none';
+    title = '🔴 No Response / Worsening (≤0점) — Taper + 다른 진단 강구';
+    summary = total < 0
+      ? '🚨 악화 (음수) — 즉시 재평가, 감염 합병증·다른 진단 적극 평가, salvage therapy 검토.'
+      : 'HLH 가능성 낮음. Steroid taper 시작하면서 다른 진단 적극 탐색.';
+    actions = total < 0 ? [
+      '즉시 재평가: vitals, repeat labs, blood culture, imaging',
+      '광범위 antibiotic · antifungal 검토, HBV viral load',
+      'Hemodynamic support 강화, Plasma exchange · Anakinra 즉시 추가 검토',
+      'Multidisciplinary 응급 회의 + LT 적응증 평가',
+      '가족 communication: 위중 상황, 치료 한계, code status 재확인',
+    ] : [
+      'Steroid taper (4일): Dexa 5 mg BID → 2.5 mg BID → 2.5 mg daily → off',
+      '감염 평가: cultures, galactomannan, β-D-glucan, viral PCR, TB workup',
+      'Malignancy 평가: BM biopsy, imaging (PET 가능시), flow cytometry',
+      '다른 ALF 원인: drug hx, Wilson, autoimmune, ischemic',
+      'King\'s College criteria 평가, LT transfer 검토',
+    ];
+  }
+
+  el.className = 'decision ' + cls;
+  el.innerHTML = `<h3>${title}</h3><p>${summary}</p><ul>${actions.map(a => `<li>${a}</li>`).join('')}</ul>`;
+}
+
+function renderOverride() {
+  const dec = document.getElementById('overrideDecision').value;
+  const rat = document.getElementById('overrideRationale').value.trim();
+  const el = document.getElementById('overrideDisplay');
+  if (!dec) { el.innerHTML = ''; return; }
+  const labels = {
+    continue: 'Continue (HLH 치료 지속)',
+    escalate: 'Escalate (Anakinra 등 추가)',
+    taper: 'Taper (Steroid 감량 / 다른 진단 강구)',
+    urgent: 'Urgent re-evaluation',
+  };
+  el.innerHTML = `
+    <div class="decision partial" style="margin-top: 12px;">
+      <h3>⚙️ Manual Override 적용</h3>
+      <p><b>최종 결정:</b> ${labels[dec]}</p>
+      <p><b>Rationale:</b> ${rat ? rat.replace(/</g, '&lt;') : '<i style="color:#9a3412">사유 미기재 — audit를 위해 입력 권장</i>'}</p>
+    </div>
+  `;
+}
+
+function updateHoursInfo() {
+  const s = document.getElementById('dexaStart').value;
+  const e = document.getElementById('evalTime').value;
+  const info = document.getElementById('hoursInfo');
+  if (!s || !e) {
+    info.className = 'hours-info';
+    info.textContent = 'Dexa 시작 / 평가 시각을 입력하면 경과 시간이 자동 계산됩니다.';
+    return;
+  }
+  const hrs = (new Date(e) - new Date(s)) / 3600000;
+  if (!isFinite(hrs)) {
+    info.className = 'hours-info';
+    info.textContent = '시각 입력 오류';
+    return;
+  }
+  const txt = `경과 시간: ${hrs.toFixed(1)} 시간 (권장: 72 ± 6시간)`;
+  if (hrs >= 66 && hrs <= 78) {
+    info.className = 'hours-info ok';
+    info.textContent = '✅ ' + txt;
+  } else {
+    info.className = 'hours-info warn';
+    info.textContent = '⚠️ ' + txt + ' — 권장 범위를 벗어남. 해석 시 주의.';
+  }
+}
+
+function resetAll() {
+  if (!confirm('모든 입력을 초기화합니다.')) return;
+  document.querySelectorAll('input').forEach(i => {
+    if (i.type === 'checkbox' || i.type === 'radio') i.checked = false;
+    else i.value = '';
+  });
+  document.querySelectorAll('textarea, select').forEach(i => i.value = '');
+  calc();
+}
+
+document.addEventListener('input', calc);
+document.addEventListener('change', calc);
+calc();
+
+// PWA service worker registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(err => {
+      console.warn('SW registration failed:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
