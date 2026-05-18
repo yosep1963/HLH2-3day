@@ -1,11 +1,12 @@
-// HLH Day 3 Calculator — Service Worker
+// HLH Calculator — Service Worker
 // Bump CACHE_VERSION when you redeploy to force clients to fetch new assets.
-const CACHE_VERSION = 'v1-2026-05-17';
-const CACHE_NAME = `hlh-d3-${CACHE_VERSION}`;
+const CACHE_VERSION = 'v2-2026-05-18';
+const CACHE_NAME = `hlh-calc-${CACHE_VERSION}`;
 
 const PRECACHE = [
   './',
   './index.html',
+  './day7.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

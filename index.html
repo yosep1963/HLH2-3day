@@ -52,6 +52,33 @@
     font-size: 13px;
     margin-bottom: 16px;
   }
+  .nav-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--blue);
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+  }
+  .nav-link:hover { text-decoration: underline; }
+  .goto-d7-btn {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 12px;
+    background: #0d9488;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+  }
+  .goto-d7-btn:hover { background: #0f766e; }
   .card {
     background: white;
     border: 1px solid var(--gray-200);
@@ -302,6 +329,7 @@
 <body>
 <div class="container">
 
+  <button type="button" class="nav-link no-print" onclick="goToDay7()">Day 7 평가로 이동 (현재 입력 저장) →</button>
   <h1>HLH Day 3 Dexamethasone 효과판정 계산기</h1>
   <div class="subtitle">Lab marker 8 + Clinical marker 5 (총 13점) · Baseline = dexa 첫 dose 직전 가장 가까운 결과</div>
 
@@ -631,7 +659,11 @@ function renderDecision(total) {
   }
 
   el.className = 'decision ' + cls;
-  el.innerHTML = `<h3>${title}</h3><p>${summary}</p><ul>${actions.map(a => `<li>${a}</li>`).join('')}</ul>`;
+  let extraBtn = '';
+  if (cls === 'partial' || cls === 'minimal') {
+    extraBtn = `<button type="button" class="goto-d7-btn no-print" onclick="goToDay7()">→ Day 7 평가로 이동 (현재 입력 저장)</button>`;
+  }
+  el.innerHTML = `<h3>${title}</h3><p>${summary}</p><ul>${actions.map(a => `<li>${a}</li>`).join('')}</ul>${extraBtn}`;
 }
 
 function renderOverride() {
@@ -687,6 +719,46 @@ function resetAll() {
   });
   document.querySelectorAll('textarea, select').forEach(i => i.value = '');
   calc();
+}
+
+// ===== Day 3 → Day 7 snapshot export =====
+const SNAPSHOT_KEY = 'hlh_d3_snapshot';
+
+function saveSnapshotForDay7() {
+  const snap = {
+    patientId: document.getElementById('patientId').value || '',
+    dexaStart: document.getElementById('dexaStart').value || '',
+    day3Eval:  document.getElementById('evalTime').value || '',
+    labs: {},
+    clinicals: {},
+    timestamp: new Date().toISOString(),
+  };
+  LABS.forEach(lab => {
+    const b = parseFloat(document.getElementById(lab.id + '_base').value);
+    const d = parseFloat(document.getElementById(lab.id + '_d3').value);
+    snap.labs[lab.id] = {
+      base: isFinite(b) ? b : null,
+      d3:   isFinite(d) ? d : null,
+    };
+  });
+  CLINICALS.forEach(c => {
+    const sel = document.querySelector(`input[name="${c.id}"]:checked`);
+    snap.clinicals[c.id] = sel ? parseInt(sel.value, 10) : null;
+  });
+  try {
+    localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
+    return true;
+  } catch (e) {
+    console.warn('Snapshot save failed:', e);
+    alert('데이터 저장에 실패했습니다. 브라우저 storage 권한을 확인해주세요.');
+    return false;
+  }
+}
+
+function goToDay7() {
+  if (saveSnapshotForDay7()) {
+    window.location.href = 'day7.html';
+  }
 }
 
 document.addEventListener('input', calc);
